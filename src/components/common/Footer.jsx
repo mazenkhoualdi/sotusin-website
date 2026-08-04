@@ -54,7 +54,10 @@ export function Footer({ setPage }) {
         </FooterCol>
         <FooterCol title="Horaires">
           <span className="flex items-center gap-2 text-sm" style={{ color: "#93A3AF" }}>
-            <Clock size={15} /> Lun – Ven · 9h00 – 17h00
+            <Clock size={15} /> Lun – Ven · 8h00 – 17h00
+          </span>
+          <span className="flex items-center gap-2 text-sm" style={{ color: "#93A3AF" }}>
+            <Clock size={15} /> Sam · 8h00 – 13h00
           </span>
           <span className="text-xs mt-2" style={{ color: "#5C6B76", fontFamily: "'JetBrains Mono', monospace" }}>
             Code TVA 1309209/H/A/M/000
