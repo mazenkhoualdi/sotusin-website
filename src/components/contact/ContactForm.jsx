@@ -1,9 +1,11 @@
+// src/components/contact/ContactForm.jsx
 import React, { useState } from 'react'
-import { CheckCircle2, ArrowUpRight, Send, User, Building2, Mail, MessageSquare, Sparkles, Phone, Tag } from 'lucide-react'
+import { CheckCircle2, ArrowUpRight, Send, User, Building2, Mail, MessageSquare, Sparkles, Phone, Tag, AlertCircle, Loader2 } from 'lucide-react'
 import { T } from '../../data/constants'
 import { Reveal } from '../common/Reveal'
 import { motion, AnimatePresence } from 'framer-motion'
 
+// Composant de champ de formulaire
 function Field({ label, value, onChange, type = "text", required = false, icon: Icon, placeholder }) {
   const id = `field-${label.replace(/\s+/g, "-").toLowerCase()}`;
   const [isFocused, setIsFocused] = useState(false);
@@ -55,11 +57,11 @@ function SubjectSelect({ value, onChange }) {
   const [isFocused, setIsFocused] = useState(false);
   const subjects = [
     { value: '', label: 'Sélectionnez un sujet' },
-    { value: 'devis', label: 'Demande de devis' },
-    { value: 'projet', label: 'Nouveau projet' },
-    { value: 'information', label: 'Demande d\'information' },
-    { value: 'rdv', label: 'Prise de rendez-vous' },
-    { value: 'autre', label: 'Autre' }
+    { value: 'Devis', label: 'Demande de devis' },
+    { value: 'Projet', label: 'Nouveau projet' },
+    { value: 'Information', label: "Demande d'information" },
+    { value: 'Rendez-vous', label: 'Prise de rendez-vous' },
+    { value: 'Autre', label: 'Autre' }
   ];
 
   return (
@@ -112,9 +114,10 @@ function SubjectSelect({ value, onChange }) {
   );
 }
 
-export function ContactForm({ form, setForm, sent, setSent, submit }) {
+export function ContactForm({ form, setForm, sent, setSent, submit, loading, error }) {
   const [focused, setFocused] = useState(false);
 
+  // État de succès - Message envoyé
   if (sent) {
     return (
       <Reveal delay={90}>
@@ -176,6 +179,7 @@ export function ContactForm({ form, setForm, sent, setSent, submit }) {
     );
   }
 
+  // Formulaire
   return (
     <Reveal delay={90}>
       <motion.div 
@@ -191,6 +195,29 @@ export function ContactForm({ form, setForm, sent, setSent, submit }) {
             Formulaire
           </span>
         </div>
+
+        {/* Message d'erreur */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              className="mb-4 p-3 rounded-xl flex items-start gap-3"
+              style={{
+                background: '#FEF2F2',
+                border: '1px solid #FECACA',
+                color: '#DC2626'
+              }}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <AlertCircle size={18} className="shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium">Erreur d'envoi</p>
+                <p className="text-xs mt-0.5" style={{ color: '#DC262680' }}>{error}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
           {/* Nom et Société */}
@@ -273,21 +300,31 @@ export function ContactForm({ form, setForm, sent, setSent, submit }) {
           {/* Bouton d'envoi */}
           <motion.button
             type="submit"
-            className="w-full px-6 py-3.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-all duration-300"
+            disabled={loading}
+            className="w-full px-6 py-3.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
             style={{ 
               background: `linear-gradient(135deg, ${T.accent}, ${T.accent}dd)`,
               color: "#fff",
               boxShadow: `0 4px 16px ${T.accent}30`
             }}
             whileHover={{ 
-              scale: 1.02,
-              boxShadow: `0 8px 24px ${T.accent}50`
+              scale: loading ? 1 : 1.02,
+              boxShadow: loading ? undefined : `0 8px 24px ${T.accent}50`
             }}
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: loading ? 1 : 0.98 }}
           >
-            <Send size={16} />
-            Envoyer la demande
-            <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform" />
+            {loading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                Envoi en cours...
+              </>
+            ) : (
+              <>
+                <Send size={16} />
+                Envoyer la demande
+                <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform" />
+              </>
+            )}
           </motion.button>
 
           <p className="text-[10px] text-center" style={{ color: T.muted }}>
