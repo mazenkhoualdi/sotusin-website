@@ -1,3 +1,4 @@
+// src/components/contact/Contact.jsx
 import React, { useState } from 'react'
 import { T } from '../../data/constants'
 import { Reveal } from '../common/Reveal'
@@ -17,11 +18,116 @@ export function Contact() {
     message: "" 
   });
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
-    console.log('Formulaire soumis:', form);
+    setLoading(true);
+    setError(null);
+
+    // Mapping des sujets
+    const subjectMap = {
+      'Devis': 'Demande de Devis',
+      'Projet': 'Nouveau Projet',
+      'Information': "Demande d'Information",
+      'Rendez-vous': 'Prise de Rendez-vous',
+      'Autre': 'Demande Générale'
+    };
+
+    const formattedSubject = subjectMap[form.subject] || 'Demande de Contact';
+    const currentDate = new Date().toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // Construction du message structuré
+    const structuredMessage = `
+============================================
+      📋 NOUVELLE DEMANDE DE CONTACT
+============================================
+
+👤 INFORMATIONS DU DEMANDEUR
+--------------------------------------------
+Nom complet    : ${form.name}
+${form.company ? `Société        : ${form.company}` : ''}
+Email          : ${form.email}
+Téléphone      : ${form.phone}
+
+📌 DÉTAILS DE LA DEMANDE
+--------------------------------------------
+Sujet          : ${formattedSubject}
+Date d'envoi   : ${currentDate}
+
+💬 MESSAGE
+--------------------------------------------
+${form.message}
+--------------------------------------------
+
+============================================
+SOTUSIN — Services Industriels
+📍 Rue Gabès, Cité El Bassatine, Boumhal — 2097 Ben Arous
+📞 +216 98 685 673
+✉️ sotusin@gmail.com
+🌐 www.sotusin.tn
+============================================
+
+📅 Date d'envoi : ${currentDate}
+📍 Source : Site Web SOTUSIN - Formulaire de Contact
+    `;
+
+    try {
+      // 🎯 SOLUTION : Utiliser FormData avec un paramètre spécial
+      const formData = new FormData();
+      formData.append('access_key', import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || 'd4817432-bd47-4291-87c8-55e59786c199');
+      
+      // Envoyer le message complet dans 'text' pour éviter l'introduction
+      formData.append('text', structuredMessage);
+      
+      // Champs individuels pour le suivi
+      formData.append('name', form.name);
+      formData.append('email', form.email);
+      formData.append('phone', form.phone);
+      formData.append('company', form.company || 'Non renseigné');
+      formData.append('subject', formattedSubject);
+      
+      // En-tête de l'email
+      formData.append('subject', `[SOTUSIN] ${formattedSubject} — ${form.name}`);
+      
+      // Réponse automatique
+      formData.append('replyto', form.email);
+      
+      // ⚠️ TRUC : Ajouter un paramètre pour éviter l'introduction automatique
+      formData.append('botcheck', ''); // Anti-spam
+      
+      // Métadonnées
+      formData.append('timestamp', currentDate);
+      formData.append('source', 'Site Web SOTUSIN - Formulaire de Contact');
+
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSent(true);
+        setForm({ name: "", company: "", email: "", phone: "", subject: "", message: "" });
+        setError(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setError(data.message || "Une erreur est survenue lors de l'envoi.");
+      }
+    } catch (err) {
+      setError("Erreur de connexion. Veuillez vérifier votre connexion internet.");
+      console.error('Erreur d\'envoi:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,7 +181,15 @@ export function Contact() {
             <ContactInfo />
           </div>
           <div className="lg:col-span-3">
-            <ContactForm form={form} setForm={setForm} sent={sent} setSent={setSent} submit={submit} />
+            <ContactForm 
+              form={form} 
+              setForm={setForm} 
+              sent={sent} 
+              setSent={setSent} 
+              submit={submit}
+              loading={loading}
+              error={error}
+            />
           </div>
         </div>
 
@@ -97,20 +211,18 @@ export function Contact() {
             </div>
             
             <div className="rounded-2xl overflow-hidden shadow-xl border relative" style={{ borderColor: T.line }}>
-              {/* Carte avec coordonnées exactes et marqueur personnalisé */}
               <iframe 
-                src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500.3189178600153!2d10.294238!3d36.723911!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd4ca79bffb2c1%3A0x0!2zMzbCsDQzJzI2LjEiTiAxMMKwMTcnMzkuMyJF!5e1!3m2!1sfr!2stn!4v1700000000000!5m2!1sfr!2stn`}
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500.3189178600153!2d10.294238!3d36.723911!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd4ca79bffb2c1%3A0x0!2zMzbCsDQzJzI2LjEiTiAxMMKwMTcnMzkuMyJF!5e1!3m2!1sfr!2stn!4v1700000000000!5m2!1sfr!2stn"
                 width="100%" 
                 height="350" 
                 style={{ border: 0 }} 
                 allowFullScreen 
                 loading="lazy" 
                 referrerPolicy="strict-origin-when-cross-origin"
-                title="Localisation SOTUSIN - Rue Gabès, Cité El Bassatine"
+                title="Localisation SOTUSIN"
                 className="w-full"
               />
               
-              {/* Superposition avec coordonnées et flèche */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg px-4 py-2.5 border flex items-center gap-4" style={{ borderColor: T.line }}>
                 <div className="flex items-center gap-2">
                   <span className="text-lg">📍</span>
@@ -134,7 +246,6 @@ export function Contact() {
                 </motion.a>
               </div>
 
-              {/* Flèche indiquant l'emplacement exact */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
                 <motion.div
                   className="relative"
@@ -149,17 +260,13 @@ export function Contact() {
                   }}
                 >
                   <div className="relative">
-                    {/* Cercle extérieur */}
                     <div className="w-16 h-16 rounded-full border-2 border-accent/30 bg-accent/10 backdrop-blur-sm flex items-center justify-center">
-                      {/* Cercle intérieur */}
                       <div className="w-10 h-10 rounded-full bg-accent/80 flex items-center justify-center shadow-lg">
                         <span className="text-white text-xl">📍</span>
                       </div>
                     </div>
-                    {/* Anneau de pulsation */}
                     <div className="absolute inset-0 rounded-full border-2 border-accent/20 animate-ping" />
                   </div>
-                  {/* Étiquette de localisation */}
                   <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 backdrop-blur-sm rounded-lg shadow-lg px-3 py-1 text-[10px] font-medium border" style={{ borderColor: T.line, color: T.navy }}>
                     ⬇️ SOTUSIN
                   </div>
