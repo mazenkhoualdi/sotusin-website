@@ -1,3 +1,4 @@
+// src/components/contact/ContactInfo.jsx
 import React, { useState } from 'react'
 import { MapPin, Phone, Printer, Mail, Clock, Building2, Globe, MessageCircle } from 'lucide-react'
 import { T } from '../../data/constants'
@@ -82,15 +83,17 @@ export function ContactInfo() {
           </span>
         </motion.div>
 
-        {/* Informations de contact */}
+        {/* Informations de contact avec liens */}
         <InfoRow 
           icon={MapPin} 
           label="Adresse" 
           delay={0.1}
-          href="https://maps.google.com/?q=Rue+Gabès,+Cité+El+Bassatine,+Boumhal+2097+Ben+Arous"
+          href="https://maps.app.goo.gl/cqVFXuybLn31eo6D7"
         >
-          Rue Gabès, Cité El Bassatine,<br />
-          Boumhal — C.P. 2097, Ben Arous, Tunisie
+          Rue Gabès, Cité El Bassatine, Boumhal — C.P. 2097, Ben Arous, Tunisie
+          <span className="block text-xs font-normal" style={{ color: T.muted }}>
+            Coordonnées GPS: 36.723911, 10.294238
+          </span>
         </InfoRow>
 
         <InfoRow 
@@ -133,7 +136,7 @@ export function ContactInfo() {
           </div>
         </InfoRow>
 
-        {/* Informations supplémentaires */}
+        {/* Informations légales */}
         <motion.div 
           className="mt-6 pt-6 border-t space-y-2"
           style={{ borderColor: T.line }}
@@ -151,23 +154,26 @@ export function ContactInfo() {
           </div>
         </motion.div>
 
-        {/* Bouton action rapide */}
-        <motion.button
+        {/* Bouton WhatsApp */}
+        <motion.a
+          href="https://wa.me/21698685673"
+          target="_blank"
+          rel="noopener noreferrer"
           className="w-full mt-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2"
           style={{
-            background: T.fog,
-            color: T.navy,
-            border: `1px solid ${T.line}`
+            background: '#25D366',
+            color: 'white',
+            border: '1px solid #25D366'
           }}
           whileHover={{
-            background: `${T.accent}10`,
-            borderColor: T.accent
+            scale: 1.02,
+            boxShadow: '0 8px 24px rgba(37, 211, 102, 0.3)'
           }}
           whileTap={{ scale: 0.98 }}
         >
           <MessageCircle size={16} />
           Nous contacter via WhatsApp
-        </motion.button>
+        </motion.a>
       </div>
     </Reveal>
   );
