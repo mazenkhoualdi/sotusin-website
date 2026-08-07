@@ -134,9 +134,7 @@ export function Footer({ setPage }) {
 
             {/* Réseaux sociaux */}
             <div className="flex gap-2 mt-4">
-              <SocialLink href="#" icon={Linkedin} label="LinkedIn" />
-              <SocialLink href="#" icon={Facebook} label="Facebook" />
-              <SocialLink href="#" icon={Youtube} label="YouTube" />
+              <SocialLink href="https://www.facebook.com/p/Sotusin-100065996251230/" icon={Facebook} label="Facebook" />
             </div>
           </motion.div>
 
@@ -227,15 +225,14 @@ export function Footer({ setPage }) {
               <div className="flex items-start gap-3 text-sm" style={{ color: '#93A3AF' }}>
                 <Clock size={16} style={{ color: T.accent }} className="mt-0.5" />
                 <div>
-                  <div>Lun – Ven · 8h00 – 17h00</div>
-                  <div >Sam · 8h00 – 13h00</div>
+                  <div>Lun – Ven : 8h00 – 17h00</div>
+                  <div >Sam : 8h00 – 13h00</div>
                 </div>
               </div>
 
               <div className="pt-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
                 <div className="text-xs" style={{ fontFamily: "'JetBrains Mono', monospace", color: '#5C6B76' }}>
                   <span className="block">Code TVA : 1309209/H/A/M/000</span>
-                  <span className="block mt-1">Matricule : 001</span>
                 </div>
               </div>
 
