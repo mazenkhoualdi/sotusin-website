@@ -102,10 +102,8 @@ export function ContactInfo() {
           delay={0.15}
           href="tel:+21698685673"
         >
-          +216 98 685 673
-          <span className="block text-xs font-normal" style={{ color: T.muted }}>
-            +216 55 776 781
-          </span>
+          +216 98 685 673 <br />
+          +216 55 776 781
         </InfoRow>
 
         <InfoRow 
@@ -131,7 +129,7 @@ export function ContactInfo() {
           delay={0.3}
         >
           <div>Lundi – Vendredi, 9h00 – 17h00</div>
-          <div className="text-xs font-normal" style={{ color: T.muted }}>
+          <div >
             Samedi, 9h00 – 13h00
           </div>
         </InfoRow>
@@ -149,8 +147,6 @@ export function ContactInfo() {
             <span>Code TVA : 1309209/H/A/M/000</span>
           </div>
           <div className="flex items-center gap-3 text-xs" style={{ color: '#94A0A8' }}>
-            <Globe size={14} />
-            <span>Matricule : 001</span>
           </div>
         </motion.div>
 
